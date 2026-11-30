@@ -1,0 +1,60 @@
+/* ============================================================================
+   style.css - Tournament Bracket Base Layout Stylesheet
+   ============================================================================ */
+
+#bracket {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  min-width: 160px;
+}
+
+.match {
+  margin: 4px 0;
+}
+
+.p-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+
+.win {
+  background-color: lightgreen;
+  font-weight: bold;
+}
+
+.search-section {
+  margin: 8px 0;
+}
+
+.search-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.search-bar input {
+  min-width: 220px;
+}
+
+.search-results {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid #ccc;
+}
+
+.search-results p {
+  margin: 3px 0;
+}
+
+.search-highlight {
+  outline: 2px solid #000;
+}

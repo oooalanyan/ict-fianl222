@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- ==========================================================================
+     index.html - Inter-School Chinese Chess Knockout System (Frontend)
+     ========================================================================== -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chinese Chess Knockout System</title>
+    <meta
+      name="description"
+      content="Comprehensive tournament bracket generation system for Inter-School Chinese Chess Competition (HKDSE ICT SBA Option C), featuring 2-tier nested dictionaries, seed and school separation, automated Bye allocation, binary search player lookup, and CSV data I/O."
+    />
+    <meta property="og:title" content="Chinese Chess Knockout System" />
+    <meta
+      property="og:description"
+      content="Comprehensive tournament bracket generation system for Inter-School Chinese Chess Competition (HKDSE ICT SBA Option C), featuring 2-tier nested dictionaries, seed and school separation, automated Bye allocation, binary search player lookup, and CSV data I/O."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <h1>Chinese Chess Knockout System</h1>
+
+    <div class="search-section">
+      <form id="search-form" class="search-bar" autocomplete="off">
+        <label for="search-input"><b>Search Player:</b></label>
+        <input
+          type="text"
+          id="search-input"
+          list="player-name-list"
+          placeholder="Player name or #ID"
+          aria-label="Search player"
+        />
+        <datalist id="player-name-list"></datalist>
+        <button type="submit" id="btn-search">Search</button>
+        <button type="button" id="btn-clear-search">Clear</button>
+      </form>
+      <div id="search-results" class="search-results" hidden></div>
+    </div>
+
+    <hr />
+
+    <div id="bracket"></div>
+
+    <hr />
+    <div>
+      <p id="info">Loading...</p>
+      <input type="file" id="file-input" accept=".csv" hidden />
+      <button id="btn-import">Import CSV</button>
+      <button id="btn-export">Export CSV</button>
+      <button id="btn-next">Start Next Round (Load CSV)</button>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

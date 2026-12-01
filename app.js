@@ -1,9 +1,3 @@
-// ============================================================================
-// app.js - Frontend Controller
-// Handles event binding and Fetch API communication with the backend.
-// Tournament logic, binary_search(), and bracket HTML are handled in Python.
-// ============================================================================
-
 let activeSearchedPlayerId = null;
 let activeSearchQuery = '';
 

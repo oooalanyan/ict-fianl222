@@ -1,27 +1,3 @@
-"""
-================================================================================
-tournament_bracket.py - Inter-School Chinese Chess Knockout System (Backend)
-HKDSE ICT SBA Option C
-
-System Architecture & Design Highlights:
-1. 2-Tier Nested Dictionary:
-   Stores each participant's name, school, and seed status as:
-   `players[player_id] = {"name": ..., "school": ..., "is_seed": ...}`.
-2. School Separation (Upper / Lower Half):
-   When a school enters two players, they are split into opposite halves
-   (Upper Half and Lower Half) to prevent same-school matchups before the final.
-3. Seed Balancing & Bye Allocation:
-   Computes the smallest power of 2 >= total players, assigns Byes to seeded
-   players first, and distributes top seeds across separate quarters.
-4. Sorting (Bubble Sort):
-   Sorts players by seed priority, school name, or player name.
-5. Validation, State Persistence & Binary Search:
-   Validates unique integer player_ids, boolean is_seed values, and max 2 players
-   per school; saves semi-finalists as next round seeds; supports O(log N)
-   binary_search() player lookup for rank, round, and opponent.
-================================================================================
-"""
-
 import sys
 import os
 import csv
@@ -40,9 +16,6 @@ STATE_FILE = "tournament_state.json"
 
 
 def parse_csv_rows(reader):
-    """
-    Parse and validate CSV rows into a 2-tier nested dictionary.
-    """
     required_cols = ["player_id", "name", "school", "is_seed"]
     if reader.fieldnames is None:
         raise ValueError("CSV file is empty or missing header row.")
@@ -107,9 +80,6 @@ def parse_csv_rows(reader):
 
 
 def read_csv_text(csv_text):
-    """
-    Parse and validate CSV content directly from a text string.
-    """
     clean_text = csv_text.lstrip("\ufeff")
     f = io.StringIO(clean_text)
     reader = csv.DictReader(f)
@@ -117,18 +87,12 @@ def read_csv_text(csv_text):
 
 
 def read_csv(filename=CSV_FILE):
-    """
-    Read participants from CSV file using utf-8-sig encoding.
-    """
     with open(filename, "r", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         return parse_csv_rows(reader)
 
 
 def save_csv(players, next_seed_ids=None, filename=CSV_FILE):
-    """
-    Write players back to CSV, updating seed flags if next_seed_ids is provided.
-    """
     raw_ids = []
     for k in players.keys():
         raw_ids.append(int(k))
@@ -161,9 +125,6 @@ def save_csv(players, next_seed_ids=None, filename=CSV_FILE):
 
 
 def sort_players(players):
-    """
-    Bubble sort player IDs by seed priority first, then school name ascending.
-    """
     ids = []
     for k in players.keys():
         ids.append(int(k))
@@ -189,10 +150,6 @@ def sort_players(players):
 
 
 def build_tournament(players):
-    """
-    Build the single-elimination tournament bracket tree with school separation,
-    seed balancing, and Bye allocation.
-    """
     ids = []
     for k in players.keys():
         ids.append(int(k))
@@ -350,9 +307,6 @@ def build_tournament(players):
 
 
 def sync_rounds(players, rounds):
-    """
-    Propagate winners across rounds and update CSV seeds when the Grand Final finishes.
-    """
     for r in range(1, len(rounds)):
         for m in range(len(rounds[r])):
             rounds[r][m]["p1"] = rounds[r - 1][m * 2]["win"]
@@ -378,9 +332,6 @@ def sync_rounds(players, rounds):
 
 
 def build_ui_response(state):
-    """
-    Build JSON payload containing info_html, bracket_html, and sorted players list.
-    """
     players = state["players"]
     rounds = state["rounds"]
     size = state["size"]
@@ -486,9 +437,6 @@ def _get_player_obj(players, pid):
 
 
 def sort_players_by_name(players):
-    """
-    Bubble sort players alphabetically by name for binary_search().
-    """
     records = []
     for k in players.keys():
         pid = int(k)
@@ -511,9 +459,6 @@ def sort_players_by_name(players):
 
 
 def sort_players_by_id(players):
-    """
-    Sort players by integer player_id ascending for ID-based binary_search().
-    """
     records = []
     for k in players.keys():
         pid = int(k)
@@ -529,9 +474,6 @@ def sort_players_by_id(players):
 
 
 def binary_search(sorted_records, target_value, key_field="name"):
-    """
-    Standard O(log N) binary search over a sorted collection of player records.
-    """
     low = 0
     high = len(sorted_records) - 1
     steps = []
@@ -602,9 +544,6 @@ def binary_search(sorted_records, target_value, key_field="name"):
 
 
 def get_player_tournament_status(state, pid):
-    """
-    Determine a player's current rank/standing, active or eliminated round, and opponent.
-    """
     players = state["players"]
     rounds = state["rounds"]
     num_rounds = len(rounds)
@@ -725,10 +664,6 @@ def get_player_tournament_status(state, pid):
 
 
 def search_player_response(state, raw_query):
-    """
-    Search for a player by name (or #ID) using binary_search() and return their
-    record along with tournament rank, current round, and opponent.
-    """
     query = (raw_query or "").strip()
     players = state["players"]
     sorted_by_name = sort_players_by_name(players)
@@ -821,9 +756,6 @@ def search_player_response(state, raw_query):
 
 
 def make_error_response(err_msg):
-    """
-    Build a JSON error payload while preserving the existing bracket if valid.
-    """
     safe_msg = html.escape(str(err_msg))
     info_html = f"<b>Validation Error:</b> {safe_msg}"
     bracket_html = ""

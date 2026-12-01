@@ -71,9 +71,14 @@ interface PythonResult {
   stderr: string;
 }
 
-function runPythonOnce(pythonBin: string, args: string[], stdinText?: string): Promise<PythonResult> {
+interface PythonCommand {
+  bin: string;
+  prefixArgs: string[];
+}
+
+function runPythonOnce(cmd: PythonCommand, args: string[], stdinText?: string): Promise<PythonResult> {
   return new Promise((resolve, reject) => {
-    const child = spawn(pythonBin, [PYTHON_SCRIPT, ...args], {
+    const child = spawn(cmd.bin, [...cmd.prefixArgs, PYTHON_SCRIPT, ...args], {
       cwd: ROOT_DIR,
       env: { ...process.env, PYTHONIOENCODING: 'utf-8' },
       stdio: ['pipe', 'pipe', 'pipe'],
@@ -104,13 +109,46 @@ function runPythonOnce(pythonBin: string, args: string[], stdinText?: string): P
   });
 }
 
+async function getWindowsPythonCommands(): Promise<PythonCommand[]> {
+  const cmds: PythonCommand[] = [
+    { bin: 'python', prefixArgs: [] },
+    { bin: 'py', prefixArgs: ['-3'] },
+  ];
+
+  const baseDirs: string[] = [];
+  if (process.env.LOCALAPPDATA) {
+    baseDirs.push(path.join(process.env.LOCALAPPDATA, 'Programs', 'Python'));
+  }
+  baseDirs.push('C:\\', 'C:\\Program Files');
+
+  for (const dir of baseDirs) {
+    try {
+      const entries = await fs.readdir(dir, { withFileTypes: true });
+      for (const entry of entries) {
+        if (entry.isDirectory() && /^Python3/i.test(entry.name)) {
+          cmds.push({ bin: path.join(dir, entry.name, 'python.exe'), prefixArgs: [] });
+        }
+      }
+    } catch {
+      continue;
+    }
+  }
+
+  return cmds;
+}
+
 async function runPython(args: string[], stdinText?: string): Promise<PythonResult> {
-  const candidates = process.env.PYTHON_BIN ? [process.env.PYTHON_BIN] : ['python3', 'python'];
+  const candidates: PythonCommand[] = process.env.PYTHON_BIN
+    ? [{ bin: process.env.PYTHON_BIN, prefixArgs: [] }]
+    : process.platform === 'win32'
+      ? await getWindowsPythonCommands()
+      : [{ bin: 'python', prefixArgs: [] }, { bin: 'python3', prefixArgs: [] }];
+
   let lastError: unknown = null;
 
-  for (const bin of candidates) {
+  for (const cmd of candidates) {
     try {
-      return await runPythonOnce(bin, args, stdinText);
+      return await runPythonOnce(cmd, args, stdinText);
     } catch (err) {
       lastError = err;
       const code = (err as NodeJS.ErrnoException).code;
